@@ -17,12 +17,6 @@ export default function Header() {
           >
             Избранное
           </Link>
-          <Link
-            href="/api/auth/signin"
-            className="text-sm px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors font-medium"
-          >
-            Войти
-          </Link>
         </nav>
       </div>
     </header>
