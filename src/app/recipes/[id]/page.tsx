@@ -11,19 +11,62 @@ import { Recipe } from "@/lib/types";
 export default function RecipeDetailPage() {
   const params = useParams();
   const [recipe, setRecipe] = useState<Recipe | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    // Рецепт хранится в sessionStorage после поиска
-    const stored = sessionStorage.getItem(`recipe-${params.id}`);
-    if (stored) {
-      setRecipe(JSON.parse(stored));
+    const id = params.id as string;
+
+    // Шаг 1: пробуем sessionStorage (быстрый путь — переход с карточки)
+    try {
+      const stored = sessionStorage.getItem(`recipe-${id}`);
+      if (stored) {
+        setRecipe(JSON.parse(stored));
+        setLoading(false);
+        return;
+      }
+    } catch {
+      // sessionStorage недоступен — продолжаем к API
     }
+
+    // Шаг 2: загружаем через API (прямой доступ по URL, обновление страницы, шаринг)
+    const fetchRecipe = async () => {
+      try {
+        const res = await fetch(`/api/recipes/${encodeURIComponent(id)}`);
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || "Рецепт не найден");
+        }
+        const data = await res.json();
+        setRecipe(data.recipe);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Не удалось загрузить рецепт");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRecipe();
   }, [params.id]);
 
+  // Загрузка
+  if (loading) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-8 flex flex-col items-center justify-center py-20">
+        <svg className="animate-spin h-10 w-10 mb-4 text-orange-500" viewBox="0 0 24 24">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        </svg>
+        <p className="text-gray-400">Загружаем рецепт...</p>
+      </div>
+    );
+  }
+
+  // Ошибка или не найден
   if (!recipe) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-8 text-center">
-        <p className="text-gray-500 text-lg">Рецепт не найден</p>
+        <p className="text-gray-500 text-lg">{error || "Рецепт не найден"}</p>
         <Link href="/" className="text-orange-500 hover:underline mt-4 inline-block">
           Вернуться на главную
         </Link>
@@ -75,9 +118,9 @@ export default function RecipeDetailPage() {
       <div className="space-y-3">
         <h2 className="text-xl font-bold">Ингредиенты</h2>
         <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {recipe.ingredients.map((ing, i) => (
+          {recipe.ingredients.map((ing) => (
             <li
-              key={i}
+              key={`${ing.name}-${ing.amount}-${ing.unit}`}
               className="flex items-center gap-2 px-3 py-2 bg-white rounded-lg border border-gray-100"
             >
               <span className="w-2 h-2 bg-orange-400 rounded-full flex-shrink-0" />

@@ -11,7 +11,11 @@ interface Props {
 export default function RecipeCard({ recipe }: Props) {
   const handleClick = () => {
     // Сохраняем рецепт в sessionStorage для детальной страницы
-    sessionStorage.setItem(`recipe-${recipe.id}`, JSON.stringify(recipe));
+    try {
+      sessionStorage.setItem(`recipe-${recipe.id}`, JSON.stringify(recipe));
+    } catch {
+      // sessionStorage недоступен или переполнен — страница загрузит через API
+    }
   };
 
   return (

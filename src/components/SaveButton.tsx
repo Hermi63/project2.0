@@ -10,18 +10,23 @@ interface Props {
 
 export default function SaveButton({ recipe }: Props) {
   const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setSaved(isRecipeSaved(recipe.id));
   }, [recipe.id]);
 
   const handleToggle = () => {
+    if (busy) return; // Защита от быстрых двойных кликов
+    setBusy(true);
     if (saved) {
       removeRecipe(recipe.id);
     } else {
       saveRecipe(recipe);
     }
     setSaved(!saved);
+    // Разблокировать через 300мс
+    setTimeout(() => setBusy(false), 300);
   };
 
   return (

@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
 
     if (!allowed) {
       return NextResponse.json(
-        { error: "Слишком много запросов. Подождите минуту." },
+        { error: "Слишком много запросов. Подождите минуту.", recipes: [] },
         {
           status: 429,
           headers: { "X-RateLimit-Remaining": String(remaining) },
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
 
     if (!ingredients) {
       return NextResponse.json(
-        { error: "Укажите от 1 до 15 ингредиентов (текст, макс 50 символов)" },
+        { error: "Укажите от 1 до 15 ингредиентов (текст, макс 50 символов)", recipes: [] },
         { status: 400 }
       );
     }
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
     );
   } catch {
     return NextResponse.json(
-      { error: "Ошибка сервера" },
+      { error: "Ошибка сервера", recipes: [] },
       { status: 500 }
     );
   }

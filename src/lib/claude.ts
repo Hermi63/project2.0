@@ -81,7 +81,7 @@ export async function generateRecipes(
         },
         i: number
       ) => ({
-        id: `ai-${Date.now()}-${i}`,
+        id: `ai-${crypto.randomUUID()}`,
         title: r.title,
         image: null,
         readyInMinutes: r.readyInMinutes ?? 20,

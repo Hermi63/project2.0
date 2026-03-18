@@ -9,7 +9,7 @@ export function checkRateLimit(ip: string): { allowed: boolean; remaining: numbe
   const entry = requests.get(ip);
 
   // Очистка устаревших записей (не даём Map расти бесконечно)
-  if (requests.size > 10000) {
+  if (requests.size > 1000) {
     for (const [key, val] of requests) {
       if (val.resetAt < now) requests.delete(key);
     }

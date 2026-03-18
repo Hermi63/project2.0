@@ -63,7 +63,7 @@ export default function IngredientInput({ onSearch, isLoading }: Props) {
         <div className="flex flex-wrap gap-2">
           {ingredients.map((ing, i) => (
             <span
-              key={i}
+              key={ing}
               className="inline-flex items-center gap-1 px-3 py-1.5 bg-orange-50 text-orange-800 rounded-full text-sm font-medium"
             >
               {ing}

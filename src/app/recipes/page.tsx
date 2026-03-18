@@ -27,10 +27,14 @@ function RecipesContent() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ingredients }),
         });
-        const data = await res.json();
 
-        if (!res.ok) throw new Error(data.error);
-        setRecipes(data.recipes);
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || `Ошибка сервера (${res.status})`);
+        }
+
+        const data = await res.json();
+        setRecipes(data.recipes ?? []);
       } catch (err) {
         setError(
           err instanceof Error ? err.message : "Не удалось загрузить рецепты"
@@ -41,7 +45,6 @@ function RecipesContent() {
     };
 
     fetchRecipes();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
   return (
