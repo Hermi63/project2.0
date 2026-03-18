@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
 import Header from "@/components/Header";
 import "./globals.css";
-
-const geist = Geist({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Что приготовить? — Рецепты из ваших продуктов",
@@ -18,7 +15,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru">
-      <body className={`${geist.className} bg-gray-50 text-gray-900`}>
+      <body className="font-sans bg-gray-50 text-gray-900 antialiased">
         <Header />
         <main className="min-h-screen">{children}</main>
       </body>
