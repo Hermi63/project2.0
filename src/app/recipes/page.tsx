@@ -18,6 +18,8 @@ function RecipesContent() {
   useEffect(() => {
     if (!ingredients.length) return;
 
+    const controller = new AbortController();
+
     const fetchRecipes = async () => {
       setLoading(true);
       setError("");
@@ -26,6 +28,7 @@ function RecipesContent() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ingredients }),
+          signal: controller.signal,
         });
 
         if (!res.ok) {
@@ -36,34 +39,41 @@ function RecipesContent() {
         const data = await res.json();
         setRecipes(data.recipes ?? []);
       } catch (err) {
+        // Не показываем ошибку при отмене запроса
+        if (err instanceof DOMException && err.name === "AbortError") return;
         setError(
           err instanceof Error ? err.message : "Не удалось загрузить рецепты"
         );
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchRecipes();
+
+    // Отменяем предыдущий запрос при смене query
+    return () => controller.abort();
   }, [query]);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
       {/* Заголовок */}
       <div className="mb-8">
-        <Link href="/" className="text-orange-500 hover:underline text-sm mb-2 inline-block">
+        <Link href="/" className="text-orange-500 hover:underline focus:outline-none focus:ring-2 focus:ring-orange-400 rounded px-1 text-sm mb-2 inline-block">
           ← Новый поиск
         </Link>
         <h1 className="text-3xl font-bold">Рецепты</h1>
-        <p className="text-gray-500 mt-1">
+        <p className="text-gray-600 mt-1">
           Ингредиенты: {ingredients.join(", ")}
         </p>
       </div>
 
       {/* Состояние загрузки */}
       {loading && (
-        <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-          <svg className="animate-spin h-10 w-10 mb-4 text-orange-500" viewBox="0 0 24 24">
+        <div className="flex flex-col items-center justify-center py-20 text-gray-400" role="status" aria-live="polite">
+          <svg className="animate-spin h-10 w-10 mb-4 text-orange-500" viewBox="0 0 24 24" aria-hidden="true">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
           </svg>
@@ -73,7 +83,7 @@ function RecipesContent() {
 
       {/* Ошибка */}
       {error && (
-        <div className="text-center py-20">
+        <div className="text-center py-20" role="alert">
           <p className="text-red-500 text-lg">{error}</p>
           <Link href="/" className="text-orange-500 hover:underline mt-4 inline-block">
             Попробовать снова
@@ -106,8 +116,8 @@ export default function RecipesPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex justify-center py-20">
-          <svg className="animate-spin h-10 w-10 text-orange-500" viewBox="0 0 24 24">
+        <div className="flex justify-center py-20" role="status">
+          <svg className="animate-spin h-10 w-10 text-orange-500" viewBox="0 0 24 24" aria-hidden="true">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
           </svg>

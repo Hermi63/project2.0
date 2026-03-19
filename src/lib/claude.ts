@@ -16,9 +16,15 @@ export async function generateRecipes(
   const sanitized = ingredients.map(sanitizeIngredient).filter(Boolean);
   if (sanitized.length === 0) return [];
 
-  const message = await client.messages.create({
-    model: "claude-sonnet-4-6",
-    max_tokens: 2048,
+  // Таймаут 15 секунд для Claude API
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+
+  let message;
+  try {
+    message = await client.messages.create({
+      model: "claude-sonnet-4-6",
+      max_tokens: 2048,
     system: `Ты — кулинарный помощник. Генерируешь рецепты ТОЛЬКО из указанных пользователем ингредиентов.
 Правила:
 - Отвечай ТОЛЬКО валидным JSON массивом, без markdown и пояснений
@@ -47,7 +53,10 @@ export async function generateRecipes(
 ]`,
       },
     ],
-  });
+  }, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
 
   const text =
     message.content[0].type === "text" ? message.content[0].text : "";
@@ -68,7 +77,11 @@ export async function generateRecipes(
   return parsed
     .filter(
       (r: Record<string, unknown>) =>
-        typeof r.title === "string" && Array.isArray(r.ingredients) && Array.isArray(r.steps)
+        typeof r.title === "string" &&
+        Array.isArray(r.ingredients) &&
+        r.ingredients.length > 0 &&
+        Array.isArray(r.steps) &&
+        r.steps.length > 0
     )
     .map(
       (
@@ -82,12 +95,12 @@ export async function generateRecipes(
         i: number
       ) => ({
         id: `ai-${crypto.randomUUID()}`,
-        title: r.title,
+        title: String(r.title).slice(0, 100),
         image: null,
-        readyInMinutes: r.readyInMinutes ?? 20,
-        servings: r.servings ?? 2,
-        ingredients: r.ingredients,
-        steps: r.steps,
+        readyInMinutes: Math.min(Math.max(Number(r.readyInMinutes) || 20, 5), 180),
+        servings: Math.min(Math.max(Number(r.servings) || 2, 1), 20),
+        ingredients: r.ingredients.slice(0, 20),
+        steps: r.steps.slice(0, 30),
         source: "ai" as const,
       })
     );

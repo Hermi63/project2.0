@@ -38,7 +38,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Невалидный формат запроса", recipes: [] },
+        { status: 400 }
+      );
+    }
     const ingredients = validateIngredients(body.ingredients);
 
     if (!ingredients) {

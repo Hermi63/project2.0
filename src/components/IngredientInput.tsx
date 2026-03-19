@@ -46,12 +46,14 @@ export default function IngredientInput({ onSearch, isLoading }: Props) {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Введите продукт..."
-          className="flex-1 px-4 py-3 rounded-xl border border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none text-lg transition-all"
+          aria-label="Введите название продукта"
+          className="flex-1 px-4 py-3 rounded-xl border border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none text-lg transition-all disabled:opacity-60 disabled:cursor-not-allowed"
           disabled={isLoading}
         />
         <button
           onClick={addIngredient}
           disabled={!input.trim() || isLoading}
+          aria-label="Добавить ингредиент"
           className="px-4 py-3 bg-orange-100 text-orange-700 rounded-xl font-medium hover:bg-orange-200 transition-colors disabled:opacity-50"
         >
           +
@@ -60,16 +62,18 @@ export default function IngredientInput({ onSearch, isLoading }: Props) {
 
       {/* Теги ингредиентов */}
       {ingredients.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" role="list" aria-label="Выбранные ингредиенты">
           {ingredients.map((ing, i) => (
             <span
-              key={ing}
+              key={`${ing}-${i}`}
+              role="listitem"
               className="inline-flex items-center gap-1 px-3 py-1.5 bg-orange-50 text-orange-800 rounded-full text-sm font-medium"
             >
               {ing}
               <button
                 onClick={() => removeIngredient(i)}
-                className="ml-1 hover:text-orange-950 text-orange-400"
+                aria-label={`Удалить ${ing}`}
+                className="ml-1 hover:text-orange-950 text-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-400 rounded"
               >
                 ×
               </button>
@@ -86,7 +90,7 @@ export default function IngredientInput({ onSearch, isLoading }: Props) {
       >
         {isLoading ? (
           <span className="inline-flex items-center gap-2">
-            <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24">
+            <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>

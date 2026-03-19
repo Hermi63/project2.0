@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Recipe } from "@/lib/types";
@@ -8,9 +9,8 @@ interface Props {
   recipe: Recipe;
 }
 
-export default function RecipeCard({ recipe }: Props) {
+function RecipeCard({ recipe }: Props) {
   const handleClick = () => {
-    // Сохраняем рецепт в sessionStorage для детальной страницы
     try {
       sessionStorage.setItem(`recipe-${recipe.id}`, JSON.stringify(recipe));
     } catch {
@@ -22,6 +22,7 @@ export default function RecipeCard({ recipe }: Props) {
     <Link
       href={`/recipes/${encodeURIComponent(recipe.id)}`}
       onClick={handleClick}
+      aria-label={`Рецепт: ${recipe.title}`}
       className="group block bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all overflow-hidden border border-gray-100"
     >
       {/* Изображение */}
@@ -31,7 +32,7 @@ export default function RecipeCard({ recipe }: Props) {
             src={recipe.image}
             alt={recipe.title}
             fill
-            className="object-cover group-hover:scale-105 transition-transform duration-300"
+            className="object-cover md:group-hover:scale-105 transition-transform duration-300"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
           />
         ) : (
@@ -73,3 +74,5 @@ export default function RecipeCard({ recipe }: Props) {
     </Link>
   );
 }
+
+export default memo(RecipeCard);

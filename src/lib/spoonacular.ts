@@ -2,11 +2,17 @@ import axios from "axios";
 import { Recipe, Ingredient, Step } from "./types";
 
 const API_BASE = "https://api.spoonacular.com";
-const API_KEY = process.env.SPOONACULAR_API_KEY!;
+const API_KEY = process.env.SPOONACULAR_API_KEY;
+if (!API_KEY) {
+  console.warn("SPOONACULAR_API_KEY не установлен — поиск Spoonacular недоступен");
+}
 
-// Простой in-memory кеш (TTL 1 час)
+const AXIOS_TIMEOUT = 8000; // 8 секунд таймаут
+
+// Простой in-memory кеш (TTL 1 час, макс 100 записей)
 const cache = new Map<string, { data: Recipe[]; expires: number }>();
 const CACHE_TTL = 60 * 60 * 1000; // 1 час
+const MAX_CACHE_SIZE = 100;
 
 interface SpoonacularResult {
   id: number;
@@ -50,6 +56,7 @@ export async function findRecipesByIngredients(
         ranking: 1,
         apiKey: API_KEY,
       },
+      timeout: AXIOS_TIMEOUT,
     }
   );
   return data;
@@ -68,6 +75,7 @@ export async function getRecipeDetailsBulk(
         ids: ids.join(","),
         apiKey: API_KEY,
       },
+      timeout: AXIOS_TIMEOUT,
     }
   );
 
@@ -123,10 +131,20 @@ export async function searchWithDetails(
   cache.set(cacheKey, { data: recipes, expires: Date.now() + CACHE_TTL });
 
   // Чистим старые записи (не даём кешу расти бесконечно)
-  if (cache.size > 500) {
+  if (cache.size > MAX_CACHE_SIZE) {
     const now = Date.now();
     for (const [key, val] of cache) {
       if (val.expires < now) cache.delete(key);
+    }
+    // Если после чистки всё ещё превышает лимит — удаляем самые старые
+    if (cache.size > MAX_CACHE_SIZE) {
+      const toDelete = cache.size - MAX_CACHE_SIZE;
+      let deleted = 0;
+      for (const key of cache.keys()) {
+        if (deleted >= toDelete) break;
+        cache.delete(key);
+        deleted++;
+      }
     }
   }
 

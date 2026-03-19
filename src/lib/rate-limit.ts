@@ -3,15 +3,26 @@ const requests = new Map<string, { count: number; resetAt: number }>();
 
 const MAX_REQUESTS = 10; // запросов
 const WINDOW_MS = 60 * 1000; // за 1 минуту
+const MAX_MAP_SIZE = 200; // максимум записей в Map
 
 export function checkRateLimit(ip: string): { allowed: boolean; remaining: number } {
   const now = Date.now();
   const entry = requests.get(ip);
 
-  // Очистка устаревших записей (не даём Map расти бесконечно)
-  if (requests.size > 1000) {
+  // Чистим устаревшие записи при превышении лимита
+  if (requests.size > MAX_MAP_SIZE) {
     for (const [key, val] of requests) {
       if (val.resetAt < now) requests.delete(key);
+    }
+    // Если всё ещё много — удаляем самые старые
+    if (requests.size > MAX_MAP_SIZE) {
+      const toDelete = requests.size - MAX_MAP_SIZE;
+      let deleted = 0;
+      for (const key of requests.keys()) {
+        if (deleted >= toDelete) break;
+        requests.delete(key);
+        deleted++;
+      }
     }
   }
 
