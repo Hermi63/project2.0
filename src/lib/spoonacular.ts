@@ -1,5 +1,6 @@
 import axios from "axios";
 import { Recipe, Ingredient, Step } from "./types";
+import { translateIngredients } from "./ingredients-translate";
 
 const API_BASE = "https://api.spoonacular.com";
 const API_KEY = process.env.SPOONACULAR_API_KEY;
@@ -7,7 +8,7 @@ if (!API_KEY) {
   console.warn("SPOONACULAR_API_KEY не установлен — поиск Spoonacular недоступен");
 }
 
-const AXIOS_TIMEOUT = 8000; // 8 секунд таймаут
+const AXIOS_TIMEOUT = 15000; // 15 секунд таймаут
 
 // Простой in-memory кеш (TTL 1 час, макс 100 записей)
 const cache = new Map<string, { data: Recipe[]; expires: number }>();
@@ -47,11 +48,14 @@ export async function findRecipesByIngredients(
   ingredients: string[],
   limit: number = 6
 ): Promise<SpoonacularResult[]> {
+  // Переводим русские ингредиенты на английский для Spoonacular
+  const translated = translateIngredients(ingredients);
+
   const { data } = await axios.get<SpoonacularResult[]>(
     `${API_BASE}/recipes/findByIngredients`,
     {
       params: {
-        ingredients: ingredients.join(","),
+        ingredients: translated.join(","),
         number: limit,
         ranking: 1,
         apiKey: API_KEY,
