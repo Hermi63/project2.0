@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Recipe } from "@/lib/types";
@@ -10,6 +10,8 @@ interface Props {
 }
 
 function RecipeCard({ recipe }: Props) {
+  const [imgError, setImgError] = useState(false);
+
   const handleClick = () => {
     try {
       sessionStorage.setItem(`recipe-${recipe.id}`, JSON.stringify(recipe));
@@ -27,16 +29,18 @@ function RecipeCard({ recipe }: Props) {
     >
       {/* Изображение */}
       <div className="relative h-48 bg-gray-100">
-        {recipe.image ? (
+        {recipe.image && !imgError ? (
           <Image
             src={recipe.image}
             alt={recipe.title}
             fill
             className="object-cover md:group-hover:scale-105 transition-transform duration-300"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            onError={() => setImgError(true)}
+            unoptimized
           />
         ) : (
-          <div className="flex items-center justify-center h-full text-gray-400 text-4xl">
+          <div className="flex items-center justify-center h-full text-gray-300 text-5xl">
             🍳
           </div>
         )}
